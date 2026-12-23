@@ -13,6 +13,8 @@ import Profile from "./pages/user/profile";
 import PostedJobs from "./pages/user/postedjobs";
 import NewEditJob from "./pages/user/postedjobs/NewEditJob";
 
+import AllJobs from "./pages/admin/AllJobs";
+import Allusers from "./pages/admin/AllUsers";
 import JobDescription from "./pages/JobDescription";
 import Notifications from "./pages/Notifications";
 import { useAppSelector } from "./redux/hooks";
@@ -102,6 +104,23 @@ function App() {
             element={
               <ProtectedRoute>
                 <Notifications />
+              </ProtectedRoute>
+            }
+          />
+
+          <Route
+            path="/admin/jobs"
+            element={
+              <ProtectedRoute>
+                <AllJobs />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/admin/users"
+            element={
+              <ProtectedRoute>
+                <Allusers />
               </ProtectedRoute>
             }
           />
