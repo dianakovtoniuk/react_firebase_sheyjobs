@@ -2,6 +2,7 @@ import { Button } from "antd";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 import ProtectedRoute from "./components/ProtectedRoute";
 import PublicRoute from "./components/PublicRoute";
+import Home from "./pages/Home";
 import Login from "./pages/Login";
 import Register from "./pages/Register";
 import { useSelector } from "react-redux";
@@ -11,6 +12,8 @@ import "./stylesheets/layout.css";
 import Profile from "./pages/user/profile";
 import PostedJobs from "./pages/user/postedjobs";
 import NewEditJob from "./pages/user/postedjobs/NewEditJob";
+
+import JobDescription from "./pages/JobDescription";
 
 function App() {
   const { loading } = useSelector((state) => state.alert);
@@ -39,7 +42,15 @@ function App() {
             path="/"
             element={
               <ProtectedRoute>
-                <div />
+                <Home />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/job-description/:id"
+            element={
+              <ProtectedRoute>
+                <JobDescription />
               </ProtectedRoute>
             }
           />
