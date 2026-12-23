@@ -9,12 +9,15 @@ import {
   query,
   updateDoc,
   where,
+  QueryConstraint,
 } from "firebase/firestore";
 import moment from "moment";
+import { ActionResponse, ApiResponse, Application, Job, JobFilters, JobFormValues } from "../types";
+import { requireSessionUser } from "../utils/session";
 import { fireDB } from "../firebaseConfig";
 
-export const addNewJobPost = async (payload) => {
-  const user = JSON.parse(localStorage.getItem("user"));
+export const addNewJobPost = async (payload: JobFormValues): Promise<ActionResponse> => {
+  const user = requireSessionUser();
   try {
     await addDoc(collection(fireDB, "jobs"), {
       ...payload,
@@ -44,14 +47,14 @@ export const addNewJobPost = async (payload) => {
   }
 };
 
-export const getPostedJobsByUserId = async (userId) => {
+export const getPostedJobsByUserId = async (userId: string): Promise<ApiResponse<Job[]>> => {
   try {
-    const jobs = [];
+    const jobs: Job[] = [];
     const qry = query(collection(fireDB, "jobs"), orderBy("postedOn", "desc"));
     const querySnapshot = await getDocs(qry);
     querySnapshot.forEach((doc) => {
       if (doc.data().postedByUserId === userId) {
-        jobs.push({ id: doc.id, ...doc.data() });
+        jobs.push({ id: doc.id, ...doc.data() } as Job);
       }
     });
     return {
@@ -66,14 +69,14 @@ export const getPostedJobsByUserId = async (userId) => {
   }
 };
 
-export const getJobById = async (id) => {
+export const getJobById = async (id: string): Promise<ApiResponse<Job>> => {
   try {
     const docRef = doc(fireDB, "jobs", id);
     const docSnap = await getDoc(docRef);
     if (docSnap.exists()) {
       return {
         success: true,
-        data: docSnap.data(),
+        data: { id: docSnap.id, ...docSnap.data() } as Job,
       };
     } else {
       return {
@@ -89,22 +92,22 @@ export const getJobById = async (id) => {
   }
 };
 
-export const getAllJobs = async (filters) => {
+export const getAllJobs = async (filters?: JobFilters): Promise<ApiResponse<Job[]>> => {
   try {
-    let whereConditions = [];
+    const whereConditions: QueryConstraint[] = [];
     if (filters) {
-      Object.keys(filters).forEach((key) => {
+      (Object.keys(filters) as (keyof JobFilters)[]).forEach((key) => {
         if (filters[key]) {
           whereConditions.push(where(key, "==", filters[key]));
         }
       });
     }
     console.log(filters);
-    const jobs = [];
+    const jobs: Job[] = [];
     const qry = query(collection(fireDB, "jobs"), ...whereConditions);
     const querySnapshot = await getDocs(qry);
     querySnapshot.forEach((doc) => {
-      jobs.push({ id: doc.id, ...doc.data() });
+      jobs.push({ id: doc.id, ...doc.data() } as Job);
     });
     const sortedPosts = jobs.sort((a, b) => {
       return moment(b.postedOn, "DD-MM-YYYY HH:mm A").diff(
@@ -124,7 +127,7 @@ export const getAllJobs = async (filters) => {
   }
 };
 
-export const editJobDetails = async (payload) => {
+export const editJobDetails = async (payload: JobFormValues & { id: string }): Promise<ActionResponse> => {
   console.log(payload);
   try {
     await updateDoc(doc(fireDB, "jobs", payload.id), {
@@ -143,7 +146,7 @@ export const editJobDetails = async (payload) => {
   }
 };
 
-export const changeJobStatusFromAdmin = async (payload) => {
+export const changeJobStatusFromAdmin = async (payload: Job): Promise<ActionResponse> => {
   try {
     console.log(payload);
     await updateDoc(doc(fireDB, "jobs", payload.id), {
@@ -174,7 +177,7 @@ export const changeJobStatusFromAdmin = async (payload) => {
   }
 };
 
-export const deleteJobById = async (id) => {
+export const deleteJobById = async (id: string): Promise<ActionResponse> => {
   try {
     await deleteDoc(doc(fireDB, "jobs", id));
     return {
@@ -189,8 +192,8 @@ export const deleteJobById = async (id) => {
   }
 };
 
-export const applyJobPost = async (payload) => {
-  const user = JSON.parse(localStorage.getItem("user"));
+export const applyJobPost = async (payload: Job): Promise<ActionResponse> => {
+  const user = requireSessionUser();
   const job = payload;
   try {
     await addDoc(collection(fireDB, "applications"), {
@@ -228,16 +231,16 @@ export const applyJobPost = async (payload) => {
   }
 };
 
-export const getApplicationsByUserId = async (userId) => {
+export const getApplicationsByUserId = async (userId: string): Promise<ApiResponse<Application[]>> => {
   try {
-    const applications = [];
+    const applications: Application[] = [];
     const qry = query(
       collection(fireDB, "applications"),
       where("userId", "==", userId)
     );
     const querySnapshot = await getDocs(qry);
     querySnapshot.forEach((doc) => {
-      applications.push({ id: doc.id, ...doc.data() });
+      applications.push({ id: doc.id, ...doc.data() } as Application);
     });
     return {
       success: true,
@@ -251,16 +254,16 @@ export const getApplicationsByUserId = async (userId) => {
   }
 };
 
-export const getApplicationsByJobId = async (jobId) => {
+export const getApplicationsByJobId = async (jobId: string): Promise<ApiResponse<Application[]>> => {
   try {
-    const applications = [];
+    const applications: Application[] = [];
     const qry = query(
       collection(fireDB, "applications"),
       where("jobId", "==", jobId)
     );
     const querySnapshot = await getDocs(qry);
     querySnapshot.forEach((doc) => {
-      applications.push({ id: doc.id, ...doc.data() });
+      applications.push({ id: doc.id, ...doc.data() } as Application);
     });
     return {
       success: true,
@@ -274,13 +277,13 @@ export const getApplicationsByJobId = async (jobId) => {
   }
 };
 
-export const getAllApplications = async () => {
+export const getAllApplications = async (): Promise<ApiResponse<Application[]>> => {
   try {
-    const applications = [];
+    const applications: Application[] = [];
     const qry = query(collection(fireDB, "applications"));
     const querySnapshot = await getDocs(qry);
     querySnapshot.forEach((doc) => {
-      applications.push({ id: doc.id, ...doc.data() });
+      applications.push({ id: doc.id, ...doc.data() } as Application);
     });
     return {
       success: true,
@@ -294,7 +297,7 @@ export const getAllApplications = async () => {
   }
 };
 
-export const changeApplicationStatus = async (payload) => {
+export const changeApplicationStatus = async (payload: Application): Promise<ActionResponse> => {
   try {
     await updateDoc(doc(fireDB, "applications", payload.id), {
       status: payload.status,

@@ -1,43 +1,51 @@
 import { Badge } from "antd";
 import React, { useEffect } from "react";
-import { useDispatch, useSelector } from "react-redux";
 import { useNavigate } from "react-router-dom";
 import { getUserNofications, getUserProfile } from "../apis/users";
 import { HideLoading, ShowLoading } from "../redux/alertSlice";
 import { SetReloadNotifications } from "../redux/notifications";
+import { useAppDispatch, useAppSelector } from "../redux/hooks";
+import { requireSessionUser } from "../utils/session";
 
-function DefaultLayout({ children }) {
-  const user = JSON.parse(localStorage.getItem("user"));
-  const { reloadNotifications, unreadNotifications } = useSelector(
+interface MenuItem {
+  title: string;
+  onClick: () => void;
+  icon: React.ReactNode;
+  path: string;
+}
+
+function DefaultLayout({ children }: { children: React.ReactNode }) {
+  const user = requireSessionUser();
+  const { reloadNotifications, unreadNotifications } = useAppSelector(
     (state) => state.notifications
   );
   const [collapsed, setCollapsed] = React.useState(false);
-  const [menuToRender, setMenuToRender] = React.useState([]);
+  const [menuToRender, setMenuToRender] = React.useState<MenuItem[]>([]);
   const navigate = useNavigate();
-  const dispatch = useDispatch();
-  const userMenu = [
+  const dispatch = useAppDispatch();
+  const userMenu: MenuItem[] = [
     {
       title: "Home",
       onClick: () => navigate("/"),
-      icon: <i class="ri-home-7-line"></i>,
+      icon: <i className="ri-home-7-line"></i>,
       path: "/",
     },
     {
       title: "Applied Jobs",
       onClick: () => navigate("/applied-jobs"),
-      icon: <i class="ri-file-list-3-line"></i>,
+      icon: <i className="ri-file-list-3-line"></i>,
       path: "/applied-jobs",
     },
     {
       title: "Posted Jobs",
       onClick: () => navigate("/posted-jobs"),
-      icon: <i class="ri-file-list-2-line"></i>,
+      icon: <i className="ri-file-list-2-line"></i>,
       path: "/posted-jobs",
     },
     {
       title: "Profile",
-      onClick: () => navigate(`/profile/${user.id}`),
-      icon: <i class="ri-user-2-line"></i>,
+      onClick: () => navigate(`/profile/${user?.id}`),
+      icon: <i className="ri-user-2-line"></i>,
       path: "/profile",
     },
     {
@@ -46,29 +54,29 @@ function DefaultLayout({ children }) {
         localStorage.removeItem("user");
         navigate("/login");
       },
-      icon: <i class="ri-logout-box-r-line"></i>,
+      icon: <i className="ri-logout-box-r-line"></i>,
       path: "/login",
     },
   ];
 
-  const adminMenu = [
+  const adminMenu: MenuItem[] = [
     {
       title: "Home",
       onClick: () => navigate("/"),
-      icon: <i class="ri-home-7-line"></i>,
+      icon: <i className="ri-home-7-line"></i>,
       path: "/",
     },
 
     {
       title: "Jobs",
       onClick: () => navigate("/admin/jobs"),
-      icon: <i class="ri-file-list-2-line"></i>,
+      icon: <i className="ri-file-list-2-line"></i>,
       path: "/admin/jobs",
     },
     {
       title: "Users",
       onClick: () => navigate("/admin/users"),
-      icon: <i class="ri-user-2-line"></i>,
+      icon: <i className="ri-user-2-line"></i>,
       path: "/admin/users",
     },
     {
@@ -77,7 +85,7 @@ function DefaultLayout({ children }) {
         localStorage.removeItem("user");
         navigate("/login");
       },
-      icon: <i class="ri-logout-box-r-line"></i>,
+      icon: <i className="ri-logout-box-r-line"></i>,
       path: "/login",
     },
   ];
@@ -85,7 +93,7 @@ function DefaultLayout({ children }) {
   const getData = async () => {
     try {
       dispatch(ShowLoading());
-      const userId = JSON.parse(localStorage.getItem("user")).id;
+      const userId = requireSessionUser().id;
       const response = await getUserProfile(userId);
 
       dispatch(HideLoading());
@@ -149,29 +157,27 @@ function DefaultLayout({ children }) {
           <div className="d-flex items-center gap-2">
             {collapsed && (
               <i
-                class="ri-menu-2-fill"
+                className="ri-menu-2-fill"
                 onClick={() => setCollapsed(!collapsed)}
               ></i>
             )}
             {!collapsed && (
               <i
-                class="ri-close-line"
+                className="ri-close-line"
                 onClick={() => setCollapsed(!collapsed)}
               ></i>
             )}
             <span className="logo">SHEYJOBS-LITE</span>
           </div>
           <div className="d-flex gap-1 align-items-center">
-            <Badge
-              count={unreadNotifications?.length || 0}
-              className="mx-5"
-              onClick={() => navigate("/notifications")}
-            >
-              <i class="ri-notification-line"></i>
-            </Badge>
+            <span onClick={() => navigate("/notifications")}>
+              <Badge count={unreadNotifications?.length || 0} className="mx-5">
+                <i className="ri-notification-line"></i>
+              </Badge>
+            </span>
 
             <span>{user?.name}</span>
-            <i class="ri-shield-user-line"></i>
+            <i className="ri-shield-user-line"></i>
           </div>
         </div>
         <div className="body">{children}</div>

@@ -55,12 +55,12 @@ function PersonalInfo() {
           name="carrierObjective"
           rules={[{ required: true, message: "required" }]}
         >
-          <textarea type="text" rows={4} />
+          <textarea rows={4} />
         </Form.Item>
       </Col>
       <Col span={24}>
         <Form.Item label="Address" name="address">
-          <textarea type="text" rows={4} />
+          <textarea rows={4} />
         </Form.Item>
       </Col>
     </Row>

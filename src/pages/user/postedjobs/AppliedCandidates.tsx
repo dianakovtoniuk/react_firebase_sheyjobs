@@ -1,20 +1,29 @@
 import { message, Modal, Table } from "antd";
 import React from "react";
-import { useDispatch } from "react-redux";
 import { Link, useNavigate } from "react-router-dom";
 import { changeApplicationStatus } from "../../../apis/jobs";
 import { HideLoading, ShowLoading } from "../../../redux/alertSlice";
+import { useAppDispatch } from "../../../redux/hooks";
+import type { ColumnsType } from "antd/es/table";
+import { Application, Status } from "../../../types";
+
+interface AppliedCandidatesProps {
+  showAppliedCandidates: boolean;
+  setShowAppliedCandidates: (show: boolean) => void;
+  appiledCandidates: Application[];
+  reloadData: (jobId: string) => void;
+}
 
 function AppliedCandidates({
   showAppliedCandidates,
   setShowAppliedCandidates,
   appiledCandidates,
   reloadData,
-}) {
+}: AppliedCandidatesProps) {
   const navigate = useNavigate();
-  const dispatch = useDispatch();
+  const dispatch = useAppDispatch();
 
-  const changeStatus = async (applicationData ,  status) => {
+  const changeStatus = async (applicationData: Application, status: Status) => {
     try {
       dispatch(ShowLoading());
       const response = await changeApplicationStatus({
@@ -34,7 +43,7 @@ function AppliedCandidates({
     }
   };
 
-  const columns = [
+  const columns: ColumnsType<Application> = [
     {
       title: "Id",
       dataIndex: "id",

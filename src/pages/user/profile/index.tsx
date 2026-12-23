@@ -4,20 +4,23 @@ import { Form, Tabs, message } from "antd";
 import Experince from "./Experince";
 import Education from "./Education";
 import PersonalInfo from "./PersonalInfo";
-import { useDispatch } from "react-redux";
 import { ShowLoading, HideLoading } from "../../../redux/alertSlice";
 import { getUserProfile, updateUserProfile } from "../../../apis/users";
 import { useEffect } from "react";
 import { useNavigate, useParams } from "react-router-dom";
+import { useAppDispatch } from "../../../redux/hooks";
+import { getErrorMessage } from "../../../utils/errors";
+import { requireSessionUser } from "../../../utils/session";
+import { User } from "../../../types";
 const { TabPane } = Tabs;
 
 function Profile() {
-  const dispatch = useDispatch();
+  const dispatch = useAppDispatch();
   const navigate = useNavigate()
-  const params = useParams();
-  const loggedInUser = JSON.parse(localStorage.getItem("user"));
-  const [userData, setUserData] = React.useState(null);
-  const onFinish = async (values) => {
+  const params = useParams() as { id: string };
+  const loggedInUser = requireSessionUser();
+  const [userData, setUserData] = React.useState<User | null>(null);
+  const onFinish = async (values: Partial<User>) => {
     try {
       dispatch(ShowLoading());
       const response = await updateUserProfile(values);
@@ -29,14 +32,13 @@ function Profile() {
       }
     } catch (error) {
       dispatch(HideLoading());
-      message.error(error.message);
+      message.error(getErrorMessage(error));
     }
   };
 
   const getData = async () => {
     try {
       dispatch(ShowLoading());
-      const user = JSON.parse(localStorage.getItem("user"));
       const response = await getUserProfile(params.id);
       dispatch(HideLoading());
       if (response.success) {
@@ -45,7 +47,7 @@ function Profile() {
         message.error(response.message);
       }
     } catch (error) {
-      message.error(error.message);
+      message.error(getErrorMessage(error));
     }
   };
 

@@ -1,29 +1,25 @@
 import { Col, Form, message, Row } from "antd";
 import React from "react";
 import { useEffect } from "react";
-import { useDispatch } from "react-redux";
 import { useNavigate, useParams } from "react-router-dom";
 import { addNewJobPost, editJobDetails, getJobById } from "../../../apis/jobs";
 import PageTitle from "../../../components/PageTitle";
 import { HideLoading, ShowLoading } from "../../../redux/alertSlice";
+import { useAppDispatch } from "../../../redux/hooks";
+import { getErrorMessage } from "../../../utils/errors";
+import { Job, JobFormValues } from "../../../types";
 
 function NewEditJob() {
   const params = useParams();
   const navigate = useNavigate();
-  const dispatch = useDispatch();
-  const [jobData, setJobData] = React.useState(null);
-  const onFinish = async (values) => {
+  const dispatch = useAppDispatch();
+  const [jobData, setJobData] = React.useState<Partial<Job> | null>(null);
+  const onFinish = async (values: JobFormValues) => {
     try {
       dispatch(ShowLoading());
-      let response = null;
-      if (params.id) {
-        response = await editJobDetails({
-          ...values,
-          id: params.id,
-        });
-      } else {
-        response = await addNewJobPost(values);
-      }
+      const response = params.id
+        ? await editJobDetails({ ...values, id: params.id })
+        : await addNewJobPost(values);
       if (response.success) {
         message.success(response.message);
         navigate("/posted-jobs");
@@ -33,14 +29,14 @@ function NewEditJob() {
       dispatch(HideLoading());
     } catch (error) {
       dispatch(HideLoading());
-      message.error(error.message);
+      message.error(getErrorMessage(error));
     }
   };
 
   const getData = async () => {
     try {
       dispatch(ShowLoading());
-      const response = await getJobById(params.id);
+      const response = await getJobById(params.id as string);
       dispatch(HideLoading());
       if (response.success) {
         setJobData(response.data);
@@ -48,7 +44,7 @@ function NewEditJob() {
         message.error(response.message);
       }
     } catch (error) {
-      message.error(error.message);
+      message.error(getErrorMessage(error));
     }
   };
 
@@ -171,7 +167,7 @@ function NewEditJob() {
                 name="jobDescription"
                 rules={[{ required: true, message: "required" }]}
               >
-                <textarea type="text" />
+                <textarea />
               </Form.Item>
             </Col>
           </Row>

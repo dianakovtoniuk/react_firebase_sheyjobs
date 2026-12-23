@@ -1,16 +1,18 @@
 import { Col, message, Row } from "antd";
 import React, { useEffect } from "react";
-import { useDispatch } from "react-redux";
 import { useNavigate } from "react-router-dom";
 import { getAllJobs } from "../apis/jobs";
 import Filters from "../components/Filters";
 import PageTitle from "../components/PageTitle";
 import { HideLoading, ShowLoading } from "../redux/alertSlice";
+import { useAppDispatch } from "../redux/hooks";
+import { getErrorMessage } from "../utils/errors";
+import { Job } from "../types";
 
 function Home() {
   const navigate = useNavigate();
-  const dispatch = useDispatch();
-  const [data, setData] = React.useState([]);
+  const dispatch = useAppDispatch();
+  const [data, setData] = React.useState<Job[]>([]);
   const [filters, setFilters] = React.useState({
     location: "",
     industry: "",
@@ -30,7 +32,7 @@ function Home() {
       dispatch(HideLoading());
     } catch (error) {
       dispatch(HideLoading());
-      message.error(error.message);
+      message.error(getErrorMessage(error));
     }
   };
 

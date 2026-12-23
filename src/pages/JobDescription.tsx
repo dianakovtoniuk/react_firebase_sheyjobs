@@ -1,27 +1,36 @@
 import { Col, message, Row } from "antd";
 import React, { useEffect } from "react";
-import { useDispatch } from "react-redux";
 import { useNavigate, useParams } from "react-router-dom";
 import { applyJobPost, getApplicationsByJobId, getJobById } from "../apis/jobs";
 import PageTitle from "../components/PageTitle";
 import { HideLoading, ShowLoading } from "../redux/alertSlice";
+import { useAppDispatch } from "../redux/hooks";
+import { getErrorMessage } from "../utils/errors";
+import { requireSessionUser } from "../utils/session";
+import { Job } from "../types";
 
 function JobDescription() {
-  const params = useParams();
+  const params = useParams() as { id: string };
   const navigate = useNavigate();
-  const dispatch = useDispatch();
-  const [jobData, setJobData] = React.useState(null);
+  const dispatch = useAppDispatch();
+  const [jobData, setJobData] = React.useState<Job | null>(null);
   const [showApplyButton, setShowApplyButton] = React.useState(true);
   const [alreadyApplied, setAlreadyApplied] = React.useState(false);
-  const user = JSON.parse(localStorage.getItem("user"));
+  const user = requireSessionUser();
   const getData = async () => {
     try {
       dispatch(ShowLoading());
       const response = await getJobById(params.id);
 
+      if (!response.success) {
+        dispatch(HideLoading());
+        message.error(response.message);
+        return;
+      }
+
       if (
         response.data.postedByUserId ===
-        JSON.parse(localStorage.getItem("user")).id
+        requireSessionUser().id
       ) {
         setShowApplyButton(false);
       }
@@ -29,7 +38,7 @@ function JobDescription() {
       const applicationsResponse = await getApplicationsByJobId(params.id);
 
       if (
-        applicationsResponse.data.filter((item) => item.userId === user.id)
+        (applicationsResponse.data ?? []).filter((item) => item.userId === user.id)
           .length > 0
       ) {
         setShowApplyButton(false);
@@ -37,19 +46,16 @@ function JobDescription() {
       }
 
       dispatch(HideLoading());
-      if (response.success) {
-        setJobData(response.data);
-      } else {
-        message.error(response.message);
-      }
+      setJobData(response.data);
     } catch (error) {
-      message.error(error.message);
+      message.error(getErrorMessage(error));
     }
   };
 
   const applyNow = async () => {
     try {
       dispatch(ShowLoading());
+      if (!jobData) return;
       const response = await applyJobPost(jobData);
       dispatch(HideLoading());
       if (response.success) {
@@ -59,7 +65,7 @@ function JobDescription() {
         message.error(response.message);
       }
     } catch (error) {
-      message.error(error.message);
+      message.error(getErrorMessage(error));
       dispatch(HideLoading());
     }
   };

@@ -2,12 +2,13 @@ import React from "react";
 import { Form, message } from "antd";
 import { Link } from "react-router-dom";
 import {LoginUser} from "../apis/authentication";
-import { useDispatch } from "react-redux";
 import { HideLoading, ShowLoading } from "../redux/alertSlice";
+import { useAppDispatch } from "../redux/hooks";
+import { getErrorMessage } from "../utils/errors";
 
 function Login() {
-  const dispatch = useDispatch();
-  const onFinish = async (values) => {
+  const dispatch = useAppDispatch();
+  const onFinish = async (values: { email: string; password: string }) => {
     try {
       dispatch(ShowLoading());
       const response = await LoginUser(values);
@@ -21,7 +22,7 @@ function Login() {
       }
     } catch (error) {
       dispatch(HideLoading());
-      message.error(error.message);
+      message.error(getErrorMessage(error));
     }
   };
   return (

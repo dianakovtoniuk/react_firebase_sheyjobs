@@ -1,13 +1,21 @@
 import { message } from "antd";
 import React from "react";
-import { useDispatch } from "react-redux";
 import { getAllJobs } from "../apis/jobs";
 import { HideLoading, ShowLoading } from "../redux/alertSlice";
+import { useAppDispatch } from "../redux/hooks";
+import { getErrorMessage } from "../utils/errors";
+import { Job, JobFilters } from "../types";
 
-function Filters({ filters, setFilters, setData }) {
-  const dispatch = useDispatch();
+interface FiltersProps {
+  filters: JobFilters;
+  setFilters: (filters: JobFilters) => void;
+  setData: (jobs: Job[]) => void;
+}
 
-  const filterData = async (filtersTemp) => {
+function Filters({ filters, setFilters, setData }: FiltersProps) {
+  const dispatch = useAppDispatch();
+
+  const filterData = async (filtersTemp: JobFilters) => {
     try {
       dispatch(ShowLoading());
       const response = await getAllJobs(filtersTemp);
@@ -21,7 +29,7 @@ function Filters({ filters, setFilters, setData }) {
       dispatch(HideLoading());
     } catch (error) {
       dispatch(HideLoading());
-      message.error(error.message);
+      message.error(getErrorMessage(error));
     }
   };
 

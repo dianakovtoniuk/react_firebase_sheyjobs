@@ -1,10 +1,10 @@
-import { Form, Row, Col } from "antd";
+import { Form, Input, Space, Button, Row, Col } from "antd";
 import React from "react";
 
-function Experince() {
+function Education() {
   return (
     <>
-      <Form.List name="experinces">
+      <Form.List name="education">
         {(fields, { add, remove }) => (
           <>
             {fields.map(({ key, name, ...restField }) => (
@@ -12,19 +12,19 @@ function Experince() {
                 <Col span={8}>
                   <Form.Item
                     {...restField}
-                    name={[name, "company"]}
+                    name={[name, "degree"]}
                     rules={[{ required: true, message: "required" }]}
-                    label="Company"
+                    label="Degree"
                   >
                     <input type="text" />
                   </Form.Item>
                 </Col>
-                <Col span={6}>
+                <Col span={8}>
                   <Form.Item
                     {...restField}
-                    name={[name, "designation"]}
+                    name={[name, "institution"]}
                     rules={[{ required: true, message: "required" }]}
-                    label="Designation"
+                    label="Institution"
                   >
                     <input type="text" />
                   </Form.Item>
@@ -32,36 +32,26 @@ function Experince() {
                 <Col span={4}>
                   <Form.Item
                     {...restField}
-                    name={[name, "duration"]}
+                    name={[name, "percentage"]}
                     rules={[{ required: true, message: "required" }]}
-                    label="Duration"
+                    label="Percentage"
                   >
                     <input type="text" />
                   </Form.Item>
                 </Col>
-                <Col span={4}>
-                  <Form.Item
-                    {...restField}
-                    name={[name, "location"]}
-                    rules={[{ required: true, message: "required" }]}
-                    label="Location"
-                  >
-                    <input type="text" />
-                  </Form.Item>
-                </Col>
-                <i class="ri-delete-bin-line" onClick={() => remove(name)}></i>
+                <i className="ri-delete-bin-line" onClick={() => remove(name)}></i>
               </Row>
             ))}
             <Form.Item>
               <button className="primary-outlined-btn" onClick={() => add()}>
-                ADD EXPERINCE
+                ADD EDUCATION
               </button>
             </Form.Item>
           </>
         )}
       </Form.List>
 
-      <Form.List name="projects">
+      <Form.List name="skills">
         {(fields, { add, remove }) => (
           <>
             {fields.map(({ key, name, ...restField }) => (
@@ -69,40 +59,30 @@ function Experince() {
                 <Col span={8}>
                   <Form.Item
                     {...restField}
-                    name={[name, "title"]}
+                    name={[name, "technology"]}
                     rules={[{ required: true, message: "required" }]}
-                    label="Title"
+                    label="Technology"
                   >
                     <input type="text" />
                   </Form.Item>
                 </Col>
-                <Col span={10} className='mt-4'>
+                <Col span={8}>
                   <Form.Item
                     {...restField}
-                    name={[name, "description"]}
+                    name={[name, "rating"]}
                     rules={[{ required: true, message: "required" }]}
-                    label="Description"
-                  >
-                    <textarea type="text" />
-                  </Form.Item>
-                </Col>
-                <Col span={4}>
-                  <Form.Item
-                    {...restField}
-                    name={[name, "duration"]}
-                    rules={[{ required: true, message: "required" }]}
-                    label="Duration"
+                    label="Rating"
                   >
                     <input type="text" />
                   </Form.Item>
                 </Col>
 
-                <i class="ri-delete-bin-line" onClick={() => remove(name)}></i>
+                <i className="ri-delete-bin-line" onClick={() => remove(name)}></i>
               </Row>
             ))}
             <Form.Item>
               <button className="primary-outlined-btn" onClick={() => add()}>
-                ADD PROJECT
+                ADD SKILLS
               </button>
             </Form.Item>
           </>
@@ -112,4 +92,4 @@ function Experince() {
   );
 }
 
-export default Experince;
+export default Education;

@@ -3,9 +3,9 @@ import { BrowserRouter, Routes, Route } from "react-router-dom";
 import ProtectedRoute from "./components/ProtectedRoute";
 import PublicRoute from "./components/PublicRoute";
 import Home from "./pages/Home";
+import AppliedJobs from "./pages/user/AppliedJobs";
 import Login from "./pages/Login";
 import Register from "./pages/Register";
-import { useSelector } from "react-redux";
 import Loader from "./components/Loader";
 import "./stylesheets/custom-components.css";
 import "./stylesheets/layout.css";
@@ -14,9 +14,10 @@ import PostedJobs from "./pages/user/postedjobs";
 import NewEditJob from "./pages/user/postedjobs/NewEditJob";
 
 import JobDescription from "./pages/JobDescription";
+import { useAppSelector } from "./redux/hooks";
 
 function App() {
-  const { loading } = useSelector((state) => state.alert);
+  const { loading } = useAppSelector((state) => state.alert);
   return (
     <div>
       {loading && <Loader />}
@@ -51,6 +52,14 @@ function App() {
             element={
               <ProtectedRoute>
                 <JobDescription />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/applied-jobs"
+            element={
+              <ProtectedRoute>
+                <AppliedJobs />
               </ProtectedRoute>
             }
           />

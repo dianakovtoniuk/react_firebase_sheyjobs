@@ -1,8 +1,19 @@
-import { addDoc, collection, getDocs, query, where } from "firebase/firestore";
+import { ApiResponse, User } from "../types";
+import { getErrorMessage } from "../utils/errors";
+import {
+  addDoc,
+  collection,
+  getDocs,
+  query,
+  where,
+  DocumentReference,
+} from "firebase/firestore";
 import { fireDB } from "../firebaseConfig";
 import CryptoJS from "crypto-js";
 
-export const LoginUser = async (payload) => {
+export const LoginUser = async (
+  payload: Pick<User, "email"> & { password: string }
+): Promise<ApiResponse<User>> => {
   try {
     // check if user exists
     const qry = query(
@@ -20,7 +31,7 @@ export const LoginUser = async (payload) => {
         id: doc.id,
         ...doc.data(),
       }));
-      const user = snapshotsData[0];
+      const user = snapshotsData[0] as User & { password: string };
       const decryptedPassword = CryptoJS.AES.decrypt(
         user.password,
         "sheyjobs-lite"
@@ -41,10 +52,14 @@ export const LoginUser = async (payload) => {
         };
       }
     }
-  } catch (error) {}
+  } catch (error) {
+    return { success: false, message: getErrorMessage(error) };
+  }
 };
 
-export const RegisterUser = async (payload) => {
+export const RegisterUser = async (
+  payload: Pick<User, "name" | "email"> & { password: string }
+): Promise<ApiResponse<DocumentReference>> => {
   try {
     // check if email already exists
     const qry = query(
@@ -76,8 +91,7 @@ export const RegisterUser = async (payload) => {
   } catch (error) {
     return {
       success: false,
-      message: error.message,
-      data: null,
+      message: getErrorMessage(error),
     };
   }
 };

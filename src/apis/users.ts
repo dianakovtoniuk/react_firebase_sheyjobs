@@ -14,10 +14,12 @@ import {
   SetUnreadNotifications,
 } from "../redux/notifications";
 import store from "../redux/store";
+import { ActionResponse, ApiResponse, Notification, User } from "../types";
+import { requireSessionUser } from "../utils/session";
 
-export const updateUserProfile = async (payload) => {
+export const updateUserProfile = async (payload: Partial<User>): Promise<ActionResponse> => {
   console.log(payload);
-  const user = JSON.parse(localStorage.getItem("user"));
+  const user = requireSessionUser();
   try {
     await updateDoc(doc(fireDB, "users", user.id), payload);
     return {
@@ -33,14 +35,14 @@ export const updateUserProfile = async (payload) => {
   }
 };
 
-export const getUserProfile = async (id) => {
+export const getUserProfile = async (id: string): Promise<ApiResponse<User>> => {
   try {
     const docRef = doc(fireDB, "users", id);
     const docSnap = await getDoc(docRef);
     if (docSnap.exists()) {
       return {
         success: true,
-        data: docSnap.data(),
+        data: { id: docSnap.id, ...docSnap.data() } as User,
       };
     } else {
       return {
@@ -56,12 +58,12 @@ export const getUserProfile = async (id) => {
   }
 };
 
-export const getAllUsers = async () => {
+export const getAllUsers = async (): Promise<ApiResponse<User[]>> => {
   try {
-    const users = [];
+    const users: User[] = [];
     const querySnapshot = await getDocs(collection(fireDB, "users"));
     querySnapshot.forEach((doc) => {
-      users.push({ id: doc.id, ...doc.data() });
+      users.push({ id: doc.id, ...doc.data() } as User);
     });
     return {
       success: true,
@@ -75,14 +77,14 @@ export const getAllUsers = async () => {
   }
 };
 
-export const getUserNofications = async () => {
-  const user = JSON.parse(localStorage.getItem("user"));
+export const getUserNofications = async (): Promise<ApiResponse> => {
+  const user = requireSessionUser();
   try {
     const q = query(collection(fireDB, "users", user.id, "notifications"));
     onSnapshot(q, (querySnapshot) => {
-      const notifications = [];
+      const notifications: Notification[] = [];
       querySnapshot.forEach((doc) => {
-        notifications.push({ id: doc.id, ...doc.data() });
+        notifications.push({ id: doc.id, ...doc.data() } as Notification);
       });
 
       const readNotifications = notifications.filter(
@@ -97,6 +99,7 @@ export const getUserNofications = async () => {
 
     return {
       success: true,
+      data: undefined,
     };
   } catch (error) {
     return {
@@ -106,8 +109,8 @@ export const getUserNofications = async () => {
   }
 };
 
-export const changeNotificationStatus = async (id, status) => {
-  const user = JSON.parse(localStorage.getItem("user"));
+export const changeNotificationStatus = async (id: string, status: Notification["status"]): Promise<ActionResponse> => {
+  const user = requireSessionUser();
   try {
     await updateDoc(doc(fireDB, "users", user.id, "notifications", id), {
       status,

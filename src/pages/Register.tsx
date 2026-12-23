@@ -1,14 +1,19 @@
 import React from "react";
 import { Form, message } from "antd";
 import { Link, useNavigate } from "react-router-dom";
-import { useDispatch } from "react-redux";
 import { HideLoading, ShowLoading } from "../redux/alertSlice";
 import { RegisterUser } from "../apis/authentication";
+import { useAppDispatch } from "../redux/hooks";
+import { getErrorMessage } from "../utils/errors";
 
 function Register() {
   const navigate = useNavigate();
-  const dispatch = useDispatch();
-  const onFinish = async (values) => {
+  const dispatch = useAppDispatch();
+  const onFinish = async (values: {
+    name: string;
+    email: string;
+    password: string;
+  }) => {
     try {
       dispatch(ShowLoading());
       const response = await RegisterUser(values);
@@ -21,7 +26,7 @@ function Register() {
       }
     } catch (error) {
       dispatch(HideLoading());
-      message.error(error.message);
+      message.error(getErrorMessage(error));
     }
   };
   return (
